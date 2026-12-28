@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strateški management 1 – Vsi trije sklopi (Predavanja 1–11)</title>
+  <!-- Tailwind CSS za ogrodje in navigacijsko vrstico -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pisava Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+    /* Gladek prehod med razdelki */
+    .module-panel {
+      transition: opacity 0.2s ease-in-out;
+    }
+    .module-frame {
+      width: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Lepljiva (sticky) navigacijska vrstica -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Naslov aplikacije -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+            SM1
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+              Strateški management 1
+            </h1>
+            <p class="text-xs text-slate-500">
+              Enotno gradivo • Predavanja 1–11 (izolirani sklopi)
+            </p>
+          </div>
+        </div>
+
+        <!-- Zavihki / gumbi za preklop -->
+        <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="Navigacija po sklopih">
+          <button
+            type="button"
+            data-tab="sklop1"
+            class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm"
+          >
+            Sklop 1 <span class="hidden sm:inline opacity-80">(1–4)</span>
+          </button>
+          <button
+            type="button"
+            data-tab="sklop2"
+            class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200"
+          >
+            Sklop 2 <span class="hidden sm:inline opacity-80">(5–8)</span>
+          </button>
+          <button
+            type="button"
+            data-tab="sklop3"
+            class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200"
+          >
+            Sklop 3 <span class="hidden sm:inline opacity-80">(9–11)</span>
+          </button>
+          <button
+            type="button"
+            data-tab="all"
+            class="nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200"
+          >
+            Prikaži vse
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Kratka informacijska vrstica -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-3">
+    <div class="bg-indigo-50 border border-indigo-100 text-indigo-900 rounded-2xl px-4 py-3 text-xs sm:text-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <span>
+        <strong>Izoliran prikaz &amp; trajno shranjevanje:</strong> Uvoženi sklopi se prikažejo dobesedno nespremenjeni v izoliranih <code>iframe srcdoc</code> kontejnerjih. Za trajno uporabo brez ponovnega uvažanja klikni <strong>Prenesi združeno datoteko (.html)</strong>.
+      </span>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          id="openModalBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white text-indigo-700 border border-indigo-200 font-semibold text-xs sm:text-sm hover:bg-indigo-100 transition-colors shadow-sm"
+        >
+          Uvozi HTML sklope
+        </button>
+        <button
+          id="exportMergedBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm hover:bg-emerald-700 transition-colors shadow-sm flex items-center gap-1.5"
+        >
+          <span>⬇</span>
+          <span>Prenesi združeno datoteko (.html)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Statusne značke posameznih sklopov -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+        <span class="text-xs font-bold text-slate-700">Sklop 1 (1–4)</span>
+        <span id="status-sklop1" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 truncate max-w-[190px]">
+          Ni uvoženo
+        </span>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+        <span class="text-xs font-bold text-slate-700">Sklop 2 (5–8)</span>
+        <span id="status-sklop2" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 truncate max-w-[190px]">
+          Ni uvoženo
+        </span>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+        <span class="text-xs font-bold text-slate-700">Sklop 3 (9–11)</span>
+        <span id="status-sklop3" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 truncate max-w-[190px]">
+          Ni uvoženo
+        </span>
+      </div>
+    </div>
+
+    <!-- Sporočilo za uporabnika (namesto alert) -->
+    <div id="toastBanner" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium border"></div>
+  </div>
+
+  <!-- Glavni vsebinski del z izoliranimi sklopi -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 space-y-6">
+
+    <!-- SKLOP 1 -->
+    <section id="panel-sklop1" class="module-panel bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">1. sklop: Predavanja 1–4</h2>
+        </div>
+        <span class="text-xs font-medium text-slate-500">Temelji, analiza okolja, 5 silnic</span>
+      </div>
+      <iframe
+        id="frame-sklop1"
+        title="Sklop 1 – Predavanja 1–4"
+        class="module-frame"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        style="min-height: 420px;"
+      ></iframe>
+    </section>
+
+    <!-- SKLOP 2 -->
+    <section id="panel-sklop2" class="module-panel bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hidden">
+      <div class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">2. sklop: Predavanja 5–8</h2>
+        </div>
+        <span class="text-xs font-medium text-slate-500">Viri (RBV), SWOT, strateške izbire</span>
+      </div>
+      <iframe
+        id="frame-sklop2"
+        title="Sklop 2 – Predavanja 5–8"
+        class="module-frame"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        style="min-height: 420px;"
+      ></iframe>
+    </section>
+
+    <!-- SKLOP 3 -->
+    <section id="panel-sklop3" class="module-panel bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hidden">
+      <div class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">3. sklop: Predavanja 9–11</h2>
+        </div>
+        <span class="text-xs font-medium text-slate-500">Uresničevanje, BSC, KPI in kontrola</span>
+      </div>
+      <iframe
+        id="frame-sklop3"
+        title="Sklop 3 – Predavanja 9–11"
+        class="module-frame"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        style="min-height: 420px;"
+      ></iframe>
+    </section>
+
+  </main>
+
+  <!-- Noga strani -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Strateški management 1 • Enotna spletna stran</span>
+      <button
+        type="button"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+        class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors"
+      >
+        ↑ Nazaj na vrh
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modalno okno za uvoz / zamenjavo HTML kode sklopov brez spreminjanja -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Uvozi originalne HTML datoteke sklopov</h3>
+          <p class="text-xs text-slate-500">Prilepi ali naloži originalni HTML za vsak sklop. Vsebina se prikaže dobesedno nespremenjena.</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="block p-3 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 cursor-pointer hover:bg-indigo-50 transition-colors">
+            <span class="block text-xs font-bold text-indigo-800 mb-1">Naloži Sklop 1 (.html)</span>
+            <input type="file" accept=".html,.htm" data-target="sklop1" class="file-input text-xs text-slate-600 w-full" />
+          </label>
+          <label class="block p-3 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 cursor-pointer hover:bg-emerald-50 transition-colors">
+            <span class="block text-xs font-bold text-emerald-800 mb-1">Naloži Sklop 2 (.html)</span>
+            <input type="file" accept=".html,.htm" data-target="sklop2" class="file-input text-xs text-slate-600 w-full" />
+          </label>
+          <label class="block p-3 rounded-xl border border-dashed border-amber-300 bg-amber-50/50 cursor-pointer hover:bg-amber-50 transition-colors">
+            <span class="block text-xs font-bold text-amber-800 mb-1">Naloži Sklop 3 (.html)</span>
+            <input type="file" accept=".html,.htm" data-target="sklop3" class="file-input text-xs text-slate-600 w-full" />
+          </label>
+        </div>
+        <div id="importStatus" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-800"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button id="clearStorageBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100">
+          Počisti shranjene sklope
+        </button>
+        <button id="doneModalBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">
+          Končaj
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nadomestno okno za ročno kopiranje združene HTML kode (če brskalnik blokira prenos) -->
+  <div id="exportFallbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Kopiraj združeno HTML datoteko</h3>
+          <p class="text-xs text-slate-500">Če se prenos ni začel samodejno, klikni <strong>Kopiraj vso kodo</strong>, jo prilepi v Beležnico (Notepad) in shrani kot <code>strateski-management-1-zdruzeno.html</code>.</p>
+        </div>
+        <button id="closeExportModalBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-4 flex-1 overflow-hidden flex flex-col">
+        <textarea id="exportCodeTextarea" readonly class="w-full flex-1 min-h-[260px] p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none"></textarea>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span id="copyStatusText" class="text-xs font-semibold text-emerald-700"></span>
+        <div class="flex items-center gap-2">
+          <button id="copyExportCodeBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">
+            Kopiraj vso kodo
+          </button>
+          <button id="doneExportModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-300">
+            Zapri
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Osnovna prednaložena vsebina (nadomestljive šablone za takojšen predogled) -->
+  <script type="text/plain" id="tpl-sklop1">
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 28px; color: #1e293b; line-height: 1.6; }
+    .badge { display: inline-block; background: #e0e7ff; color: #3730a3; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    h1 { margin: 0 0 12px; font-size: 24px; color: #0f172a; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <span class="badge">1. sklop • Predavanja 1–4</span>
+  <h1>Uvod v strateški management in analiza okolja</h1>
+  <p>Ta razdelek je izoliran v svojem <code>iframe srcdoc</code> kontejnerju. Tukaj se prikaže tvoja originalna HTML datoteka za <strong>Sklop 1</strong> brez kakršnihkoli sprememb vsebine ali CSS slogov.</p>
+  <div class="card">
+    <strong>Vključene teme (Predavanja 1–4):</strong>
+    <ul>
+      <li>Pojem strategije, strateško razmišljanje in ravni strategij</li>
+      <li>Poslanstvo, vizija in strateški cilji</li>
+      <li>Analiza zunanjega okolja (PEST+ / makrookolje)</li>
+      <li>Analiza panoge in Porterjev model 5 konkurenčnih silnic</li>
+    </ul>
+  </div>
+</body>
+</html>
+  </script>
+
+  <script type="text/plain" id="tpl-sklop2">
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 28px; color: #1e293b; line-height: 1.6; }
+    .badge { display: inline-block; background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    h1 { margin: 0 0 12px; font-size: 24px; color: #0f172a; }
+    .card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <span class="badge">2. sklop • Predavanja 5–8</span>
+  <h1>Notranja analiza, viri in strateške izbire</h1>
+  <p>Ta razdelek je izoliran v svojem <code>iframe srcdoc</code> kontejnerju. Tukaj se prikaže tvoja originalna HTML datoteka za <strong>Sklop 2</strong> brez kakršnihkoli sprememb vsebine ali CSS slogov.</p>
+  <div class="card">
+    <strong>Vključene teme (Predavanja 5–8):</strong>
+    <ul>
+      <li>Na virih temelječ pogled (RBV) in VRIO analiza</li>
+      <li>Veriga vrednosti in analiza notranjih zmožnosti</li>
+      <li>SWOT / TOWS matrika in strateško pozicioniranje</li>
+      <li>Temeljne konkurenčne strategije in strategije rasti</li>
+    </ul>
+  </div>
+</body>
+</html>
+  </script>
+
+  <script type="text/plain" id="tpl-sklop3">
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 28px; color: #1e293b; line-height: 1.6; }
+    .badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    h1 { margin: 0 0 12px; font-size: 24px; color: #0f172a; }
+    .card { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <span class="badge">3. sklop • Predavanja 9–11</span>
+  <h1>Uresničevanje strategije, BSC in strateška kontrola</h1>
+  <p>Ta razdelek je izoliran v svojem <code>iframe srcdoc</code> kontejnerju. Tukaj se prikaže tvoja originalna HTML datoteka za <strong>Sklop 3</strong> brez kakršnihkoli sprememb vsebine ali CSS slogov.</p>
+  <div class="card">
+    <strong>Vključene teme (Predavanja 9–11):</strong>
+    <ul>
+      <li>Uresničevanje strategije, organizacijska struktura in kultura</li>
+      <li>Uravnoteženi sistem kazalnikov (BSC) in ključni kazalniki uspešnosti (KPI)</li>
+      <li>Strateška kontrola (pravilnost strategije vs. uspešnost izvajanja)</li>
+      <li>Kratkoročnost kazalnikov (npr. ROI) in pasti merjenja uspešnosti</li>
+    </ul>
+  </div>
+</body>
+</html>
+  </script>
+
+  <script>
+    (function () {
+      const modules = ['sklop1', 'sklop2', 'sklop3'];
+      const STORAGE_PREFIX = 'sm1_imported_';
+      const moduleState = {
+        sklop1: { html: '', name: '', imported: false },
+        sklop2: { html: '', name: '', imported: false },
+        sklop3: { html: '', name: '', imported: false }
+      };
+
+      const toastBanner = document.getElementById('toastBanner');
+      let toastTimer = null;
+
+      function showToast(message, type) {
+        if (!toastBanner) return;
+        toastBanner.textContent = message;
+        toastBanner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800');
+        if (type === 'error') {
+          toastBanner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+        } else if (type === 'warning') {
+          toastBanner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+        } else {
+          toastBanner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        }
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 6000);
+      }
+
+      function updateStatusBadge(moduleKey) {
+        const badge = document.getElementById('status-' + moduleKey);
+        if (!badge) return;
+        const st = moduleState[moduleKey];
+        if (st && st.imported) {
+          badge.textContent = 'Pripravljeno — ' + (st.name || 'uvoženo');
+          badge.title = badge.textContent;
+          badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 truncate max-w-[190px]';
+        } else {
+          badge.textContent = 'Ni uvoženo';
+          badge.title = 'Ni uvoženo';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 truncate max-w-[190px]';
+        }
+      }
+
+      function saveToStorage(moduleKey, htmlString, fileName) {
+        try {
+          const payload = JSON.stringify({ html: htmlString, name: fileName });
+          localStorage.setItem(STORAGE_PREFIX + moduleKey, payload);
+          return true;
+        } catch (err) {
+          console.warn('localStorage kvota je presežena:', err);
+          showToast('Brskalnik ni mogel shraniti datoteke v localStorage (prevelika datoteka). Sklop je vseeno pripravljen za prenos v združeni datoteki.', 'warning');
+          return false;
+        }
+      }
+
+      function loadFromStorage(moduleKey) {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + moduleKey);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      /**
+       * Samodejno prilagodi višino iframe glede na dejansko višino njegove vsebine.
+       */
+      function resizeIframe(iframe) {
+        try {
+          if (!iframe || !iframe.contentWindow || !iframe.contentWindow.document) return;
+          const doc = iframe.contentWindow.document;
+          const height = Math.max(
+            doc.body ? doc.body.scrollHeight : 0,
+            doc.documentElement ? doc.documentElement.scrollHeight : 0,
+            320
+          );
+          iframe.style.height = (height + 8) + 'px';
+        } catch (err) {
+          console.warn('Višine iframe ni bilo mogoče samodejno prebrati:', err);
+        }
+      }
+
+      /**
+       * Naloži HTML vsebino v iframe srcdoc in nastavi samodejno spremljanje višine.
+       */
+      function loadIntoFrame(moduleKey, htmlString) {
+        const iframe = document.getElementById('frame-' + moduleKey);
+        if (!iframe) return;
+
+        iframe.onload = function () {
+          resizeIframe(iframe);
+          setTimeout(() => resizeIframe(iframe), 250);
+          setTimeout(() => resizeIframe(iframe), 800);
+        };
+
+        iframe.srcdoc = htmlString;
+      }
+
+      /**
+       * Zapeče vsebino vseh treh sklopov v novo, popolnoma samostojno offline HTML datoteko in sproži prenos.
+       */
+      function escapeForScriptTag(str) {
+        return String(str || '').replace(/<\/script/gi, '<\\/script');
+      }
+
+      function buildStandaloneMergedHtml() {
+        const s1 = escapeForScriptTag(moduleState.sklop1.html);
+        const s2 = escapeForScriptTag(moduleState.sklop2.html);
+        const s3 = escapeForScriptTag(moduleState.sklop3.html);
+
+        return `<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strateški management 1 — Vsi trije sklopi (Združeno)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #4f46e5; color: #fff; font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+    .brand p { margin: 0; font-size: 12px; color: #64748b; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: #334155;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: #e2e8f0; }
+    .nav-btn.active { background: #4f46e5; color: #ffffff; }
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .panel.hidden { display: none; }
+    .panel-head {
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot-1 { background: #4f46e5; }
+    .dot-2 { background: #059669; }
+    .dot-3 { background: #f59e0b; }
+    .panel-sub { font-size: 12px; color: #64748b; }
+    iframe.module-frame { width: 100%; border: 0; display: block; background: #fff; min-height: 400px; }
+    footer {
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+      padding: 14px 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .top-btn {
+      border: 0; border-radius: 8px; padding: 6px 12px;
+      background: #f1f5f9; color: #334155; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .top-btn:hover { background: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">SM1</div>
+        <div>
+          <h1>Strateški management 1</h1>
+          <p>Združeno gradivo offline • Predavanja 1–11</p>
+        </div>
+      </div>
+      <nav aria-label="Navigacija po sklopih">
+        <button type="button" data-tab="sklop1" class="nav-btn active">Sklop 1 (1–4)</button>
+        <button type="button" data-tab="sklop2" class="nav-btn">Sklop 2 (5–8)</button>
+        <button type="button" data-tab="sklop3" class="nav-btn">Sklop 3 (9–11)</button>
+        <button type="button" data-tab="all" class="nav-btn">Prikaži vse</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="panel-sklop1" class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="dot dot-1"></span>1. sklop: Predavanja 1–4</div>
+        <span class="panel-sub">Temelji, analiza okolja, 5 silnic</span>
+      </div>
+      <iframe id="frame-sklop1" title="Sklop 1" class="module-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </section>
+
+    <section id="panel-sklop2" class="panel hidden">
+      <div class="panel-head">
+        <div class="panel-title"><span class="dot dot-2"></span>2. sklop: Predavanja 5–8</div>
+        <span class="panel-sub">Viri (RBV), SWOT, strateške izbire</span>
+      </div>
+      <iframe id="frame-sklop2" title="Sklop 2" class="module-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </section>
+
+    <section id="panel-sklop3" class="panel hidden">
+      <div class="panel-head">
+        <div class="panel-title"><span class="dot dot-3"></span>3. sklop: Predavanja 9–11</div>
+        <span class="panel-sub">Uresničevanje, BSC, KPI in kontrola</span>
+      </div>
+      <iframe id="frame-sklop3" title="Sklop 3" class="module-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Strateški management 1 • Samostojna offline datoteka (brez potrebe po ponovnem uvažanju)</span>
+      <button type="button" class="top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ Nazaj na vrh</button>
+    </div>
+  </footer>
+
+  <script type="text/plain" id="data-sklop1">${s1}<\/script>
+  <script type="text/plain" id="data-sklop2">${s2}<\/script>
+  <script type="text/plain" id="data-sklop3">${s3}<\/script>
+
+  <script>
+    (function () {
+      const modules = ['sklop1', 'sklop2', 'sklop3'];
+      function resizeIframe(iframe) {
+        try {
+          if (!iframe || !iframe.contentWindow || !iframe.contentWindow.document) return;
+          const doc = iframe.contentWindow.document;
+          const h = Math.max(
+            doc.body ? doc.body.scrollHeight : 0,
+            doc.documentElement ? doc.documentElement.scrollHeight : 0,
+            320
+          );
+          iframe.style.height = (h + 8) + 'px';
+        } catch (e) {}
+      }
+      function loadModule(key) {
+        const el = document.getElementById('data-' + key);
+        const frame = document.getElementById('frame-' + key);
+        if (!el || !frame) return;
+        frame.onload = function () {
+          resizeIframe(frame);
+          setTimeout(() => resizeIframe(frame), 250);
+          setTimeout(() => resizeIframe(frame), 800);
+          setTimeout(() => resizeIframe(frame), 1500);
+        };
+        frame.srcdoc = el.textContent.replace(/<\\\/script/gi, '</script');
+      }
+      function setTab(tab) {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        modules.forEach(key => {
+          const panel = document.getElementById('panel-' + key);
+          if (!panel) return;
+          const show = tab === 'all' || tab === key;
+          panel.classList.toggle('hidden', !show);
+          if (show) {
+            setTimeout(() => resizeIframe(document.getElementById('frame-' + key)), 50);
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTab(btn.getAttribute('data-tab')));
+      });
+      window.addEventListener('resize', () => {
+        modules.forEach(key => {
+          const panel = document.getElementById('panel-' + key);
+          if (panel && !panel.classList.contains('hidden')) {
+            resizeIframe(document.getElementById('frame-' + key));
+          }
+        });
+      });
+      window.addEventListener('DOMContentLoaded', () => {
+        modules.forEach(loadModule);
+      });
+    })();
+  <\/script>
+</body>
+</html>`;
+      }
+
+      function exportMergedFile() {
+        try {
+          const mergedHtml = buildStandaloneMergedHtml();
+
+          // Pripravi nadomestno okno s kodo, če vgrajeni predogled blokira prenos
+          const fallbackTextarea = document.getElementById('exportCodeTextarea');
+          if (fallbackTextarea) {
+            fallbackTextarea.value = mergedHtml;
+          }
+
+          const blob = new Blob([mergedHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'strateski-management-1-zdruzeno.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          const importedCount = modules.filter(k => moduleState[k].imported).length;
+          showToast(
+            `Pripravljena je datoteka "strateski-management-1-zdruzeno.html" (${importedCount}/3 uvoženih sklopov). Če se prenos ne začne, uporabi okno za kopiranje.`,
+            'success'
+          );
+
+          // Odpri tudi okno za kopiranje kot zanesljivo rezervo v predogledu
+          const exportModal = document.getElementById('exportFallbackModal');
+          if (exportModal) {
+            exportModal.classList.remove('hidden');
+            exportModal.classList.add('flex');
+          }
+        } catch (err) {
+          console.error('Napaka pri izvozu:', err);
+          showToast('Pri pripravi datoteke za prenos je prišlo do napake.', 'error');
+        }
+      }
+
+      document.getElementById('exportMergedBtn').addEventListener('click', exportMergedFile);
+
+      // Dogodki za nadomestno okno za kopiranje kode
+      const exportFallbackModal = document.getElementById('exportFallbackModal');
+      const closeExportModalBtn = document.getElementById('closeExportModalBtn');
+      const doneExportModalBtn = document.getElementById('doneExportModalBtn');
+      const copyExportCodeBtn = document.getElementById('copyExportCodeBtn');
+      const copyStatusText = document.getElementById('copyStatusText');
+
+      function closeExportModal() {
+        if (!exportFallbackModal) return;
+        exportFallbackModal.classList.add('hidden');
+        exportFallbackModal.classList.remove('flex');
+        if (copyStatusText) copyStatusText.textContent = '';
+      }
+
+      if (closeExportModalBtn) closeExportModalBtn.addEventListener('click', closeExportModal);
+      if (doneExportModalBtn) doneExportModalBtn.addEventListener('click', closeExportModal);
+      if (exportFallbackModal) {
+        exportFallbackModal.addEventListener('click', (e) => {
+          if (e.target === exportFallbackModal) closeExportModal();
+        });
+      }
+
+      if (copyExportCodeBtn) {
+        copyExportCodeBtn.addEventListener('click', () => {
+          const textarea = document.getElementById('exportCodeTextarea');
+          if (!textarea) return;
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (err) {
+            ok = false;
+          }
+          if (copyStatusText) {
+            copyStatusText.textContent = ok
+              ? 'Koda je kopirana! Prilepi jo v Beležnico in shrani kot .html.'
+              : 'Izberi vso kodo (Ctrl+A) in jo kopiraj (Ctrl+C).';
+          }
+        });
+      }
+
+      /**
+       * Preklapljanje med posameznimi sklopi ali načinom "Prikaži vse".
+       */
+      function setActiveTab(tab) {
+        const buttons = document.querySelectorAll('.nav-btn');
+        buttons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-tab') === tab;
+          if (isActive) {
+            btn.className = 'nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+          } else {
+            btn.className = 'nav-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent';
+          }
+        });
+
+        modules.forEach((key) => {
+          const panel = document.getElementById('panel-' + key);
+          if (!panel) return;
+          if (tab === 'all' || tab === key) {
+            panel.classList.remove('hidden');
+            const iframe = document.getElementById('frame-' + key);
+            setTimeout(() => resizeIframe(iframe), 50);
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActiveTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        modules.forEach((key) => {
+          const panel = document.getElementById('panel-' + key);
+          if (panel && !panel.classList.contains('hidden')) {
+            resizeIframe(document.getElementById('frame-' + key));
+          }
+        });
+      });
+
+      const importModal = document.getElementById('importModal');
+      const openModalBtn = document.getElementById('openModalBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const doneModalBtn = document.getElementById('doneModalBtn');
+      const clearStorageBtn = document.getElementById('clearStorageBtn');
+      const importStatus = document.getElementById('importStatus');
+
+      function toggleModal(show) {
+        if (show) {
+          importModal.classList.remove('hidden');
+          importModal.classList.add('flex');
+        } else {
+          importModal.classList.add('hidden');
+          importModal.classList.remove('flex');
+        }
+      }
+
+      openModalBtn.addEventListener('click', () => toggleModal(true));
+      closeModalBtn.addEventListener('click', () => toggleModal(false));
+      doneModalBtn.addEventListener('click', () => toggleModal(false));
+      importModal.addEventListener('click', (e) => {
+        if (e.target === importModal) toggleModal(false);
+      });
+
+      clearStorageBtn.addEventListener('click', () => {
+        modules.forEach((key) => {
+          try {
+            localStorage.removeItem(STORAGE_PREFIX + key);
+          } catch (err) {}
+          const tpl = document.getElementById('tpl-' + key);
+          const defaultHtml = tpl ? tpl.textContent.trim() : '';
+          moduleState[key] = { html: defaultHtml, name: '', imported: false };
+          loadIntoFrame(key, defaultHtml);
+          updateStatusBadge(key);
+        });
+        if (importStatus) {
+          importStatus.textContent = 'Vsi shranjeni sklopi so bili počiščeni.';
+          importStatus.classList.remove('hidden');
+        }
+        showToast('Shranjeni sklopi so bili odstranjeni iz brskalnika.', 'warning');
+      });
+
+      // Branje naloženih .html datotek brez spreminjanja njihove vsebine
+      document.querySelectorAll('.file-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          const target = e.target.getAttribute('data-target');
+          if (!file || !target) return;
+
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const rawHtml = ev.target.result;
+            moduleState[target] = { html: rawHtml, name: file.name, imported: true };
+            loadIntoFrame(target, rawHtml);
+            saveToStorage(target, rawHtml, file.name);
+            updateStatusBadge(target);
+            if (importStatus) {
+              importStatus.textContent = `Datoteka "${file.name}" je uspešno naložena v ${target.toUpperCase()} brez spreminjanja.`;
+              importStatus.classList.remove('hidden');
+            }
+          };
+          reader.readAsText(file, 'UTF-8');
+        });
+      });
+
+      // Začetno nalaganje: najprej preveri localStorage, sicer uporabi privzeto predlogo
+      window.addEventListener('DOMContentLoaded', () => {
+        modules.forEach((key) => {
+          const saved = loadFromStorage(key);
+          if (saved && saved.html) {
+            moduleState[key] = { html: saved.html, name: saved.name || 'shranjeno.html', imported: true };
+            loadIntoFrame(key, saved.html);
+          } else {
+            const tpl = document.getElementById('tpl-' + key);
+            const defaultHtml = tpl ? tpl.textContent.trim() : '';
+            moduleState[key] = { html: defaultHtml, name: '', imported: false };
+            loadIntoFrame(key, defaultHtml);
+          }
+          updateStatusBadge(key);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
